@@ -12,23 +12,52 @@ type Todo = {
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [inputText, setInputText] = useState("");
+  const [history, setHistory] = useState<Todo[][]>([[]]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+
+  const saveToHistory = (newTodos: Todo[]) => {
+    const newHistory = history.slice(0, historyIndex + 1);
+    newHistory.push(newTodos);
+    setHistory(newHistory);
+    setHistoryIndex(newHistory.length - 1);
+    setTodos(newTodos);
+  };
 
   const addTodo = () => {
+    if (!inputText.trim()) return;
     const id = v4();
     const newTodo: Todo = { id, text: inputText, isCompleted: false };
-    setTodos((prev) => [...prev, newTodo]);
+    const newTodos = [...todos, newTodo];
+    saveToHistory(newTodos);
     setInputText("");
   };
 
   const removeTodo = (id: string) => {
-    setTodos((prev) => prev.filter((todo) => todo.id !== id));
+    const newTodos = todos.filter((todo) => todo.id !== id);
+    saveToHistory(newTodos);
   };
 
   const toggleTodo = (id: string) => {
     const newTodos = todos.map((todo) =>
       todo.id === id ? { ...todo, isCompleted: !todo.isCompleted } : todo,
     );
-    setTodos(newTodos);
+    saveToHistory(newTodos);
+  };
+
+  const undo = () => {
+    if (historyIndex > 0) {
+      const newIndex = historyIndex - 1;
+      setHistoryIndex(newIndex);
+      setTodos(history[newIndex]);
+    }
+  };
+
+  const redo = () => {
+    if (historyIndex < history.length - 1) {
+      const newIndex = historyIndex + 1;
+      setHistoryIndex(newIndex);
+      setTodos(history[newIndex]);
+    }
   };
 
   useEffect(() => {
@@ -39,8 +68,8 @@ function App() {
     <div className="mx-auto mt-4 flex max-w-[500px] flex-col gap-4">
       <h1 className="text-center text-2xl font-bold">TODO APP</h1>
       <div className="flex justify-center gap-4">
-        <Button>Undo</Button>
-        <Button>Redo</Button>
+        <Button onClick={undo} disabled={historyIndex === 0}>Undo</Button>
+        <Button onClick={redo} disabled={historyIndex === history.length - 1}>Redo</Button>
       </div>
       <form
         className="flex gap-4"
