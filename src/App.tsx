@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { v4 } from "uuid";
 import { Input } from "./components/ui/input";
 import { Button } from "./components/ui/button";
@@ -60,16 +60,16 @@ function App() {
     }
   };
 
-  useEffect(() => {
-    console.log(todos);
-  }, [todos]);
-
   return (
-    <div className="mx-auto mt-4 flex max-w-[500px] flex-col gap-4">
+    <div className="mx-auto mt-4 flex max-w-[500px] flex-col gap-4 rounded-lg border border-gray-300 p-4">
       <h1 className="text-center text-2xl font-bold">TODO APP</h1>
       <div className="flex justify-center gap-4">
-        <Button onClick={undo} disabled={historyIndex === 0}>Undo</Button>
-        <Button onClick={redo} disabled={historyIndex === history.length - 1}>Redo</Button>
+        <Button onClick={undo} disabled={historyIndex === 0}>
+          Undo
+        </Button>
+        <Button onClick={redo} disabled={historyIndex === history.length - 1}>
+          Redo
+        </Button>
       </div>
       <form
         className="flex gap-4"
@@ -82,7 +82,7 @@ function App() {
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
         />
-        <Button>추가</Button>
+        <Button disabled={!inputText.trim()}>추가</Button>
       </form>
       <div>
         {todos.map((todo) => {
